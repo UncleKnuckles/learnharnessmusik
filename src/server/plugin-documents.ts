@@ -4,6 +4,7 @@ import { joinPages } from "../agent/subagents/pdf-markdown.ts";
 import { PluginHostError } from "./plugin-host.ts";
 import { WORD_FILE, wordRefusal, wordToMarkdown } from "../agent/subagents/word-markdown.ts";
 import { decodeTextBytes } from "../core/text-decode.ts";
+import { MARKDOWN_FILE, normalizeMarkdown } from "../core/markdown-notes.ts";
 
 export const MAX_DOCUMENT_BODY_BYTES = 26 * 1024 * 1024;
 export const MAX_DOCUMENT_FILE_BYTES = 25 * 1024 * 1024;
@@ -84,6 +85,11 @@ export function createPluginDocumentConverter(deps: { convertPdf?: typeof conver
 					}
 					if (CONTROL.test(markdown)) throw new PluginHostError(400, "This document contains binary or control characters, not supported text.");
 					if (!markdown.trim()) throw new PluginHostError(400, "This document contains no text.");
+					// Music-study fork: Markdown notes as a reader sees them (properties, [[links]], pasted pictures).
+					if (MARKDOWN_FILE.test(file.name)) {
+						markdown = normalizeMarkdown(markdown);
+						if (!markdown.trim()) throw new PluginHostError(400, "This document contains no text.");
+					}
 				}
 				signal.throwIfAborted();
 				if (new TextEncoder().encode(markdown).byteLength > MAX_DOCUMENT_MARKDOWN_BYTES) {

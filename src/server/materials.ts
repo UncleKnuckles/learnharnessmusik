@@ -15,6 +15,7 @@ import { profileMaterial } from "../agent/subagents/material-profiler.ts";
 import { EPUB_MAX_TEXT_BYTES, EpubError, epubToMarkdown } from "../agent/subagents/epub-markdown.ts";
 import { WordError, wordRefusal, wordToMarkdown } from "../agent/subagents/word-markdown.ts";
 import { decodeTextBytes } from "../core/text-decode.ts";
+import { MARKDOWN_FILE, normalizeMarkdown } from "../core/markdown-notes.ts";
 import { fetchAndExtract } from "../agent/tools/web.ts";
 import { materialTools } from "../agent/tools/materials.ts";
 import { stores } from "./stores.ts";
@@ -145,8 +146,10 @@ async function storedCopy(
 		const decoded = decodeTextBytes(file.bytes);
 		if (!decoded) return { ok: false, status: 422, error: `${file.name} isn't plain text` };
 		const ext = path.extname(file.name) || ".txt";
-		// Already UTF-8: the bytes as they came. Otherwise the decoded text, re-encoded.
-		const bytes = decoded.encoding === "utf-8" ? file.bytes : new TextEncoder().encode(decoded.text);
+		// Markdown is kept as a reader sees it (properties, [[links]], pasted pictures — core/markdown-notes.ts).
+		const text = MARKDOWN_FILE.test(file.name) ? normalizeMarkdown(decoded.text) : decoded.text;
+		// Already UTF-8 and unchanged: the bytes as they came. Otherwise the text, re-encoded.
+		const bytes = decoded.encoding === "utf-8" && text === decoded.text ? file.bytes : new TextEncoder().encode(text);
 		return { ok: true, value: { ext, bytes, mimeType: file.type || undefined } };
 	}
 	return {

@@ -53,7 +53,7 @@ export const MATERIAL_MAX_BYTES = 100 * 1024 * 1024;
  *  the proxy's body limit (next.config.ts), so it names the ceiling. */
 export const UNREADABLE_UPLOAD = `The upload could not be read — it may be larger than ${MATERIAL_MAX_BYTES / 1024 / 1024} MB.`;
 
-const TEXT_EXT = new Set([".txt", ".md", ".markdown", ".text"]);
+const TEXT_EXT = new Set([".txt", ".md", ".markdown", ".mdx", ".mdown", ".mkd", ".mkdn", ".mdwn", ".text"]);
 const WORD_EXT = new Set([".docx", ".docm", ".doc", ".rtf"]);
 const WORD_MIME = new Set([
 	"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -88,7 +88,7 @@ export function imageMimeType(fileName: string): string {
 }
 
 /** What the attach control accepts (the file picker's `accept`). */
-export const MATERIAL_ACCEPT = ".pdf,.epub,.docx,.docm,.doc,.rtf,.txt,.md,.markdown,.png,.jpg,.jpeg,.webp,.gif";
+export const MATERIAL_ACCEPT = ".pdf,.epub,.docx,.docm,.doc,.rtf,.txt,.md,.markdown,.mdx,.mdown,.mkd,.mkdn,.mdwn,.png,.jpg,.jpeg,.webp,.gif";
 
 /** Is this an http(s) address a link material can fetch? Pure. */
 export function isMaterialUrl(value: string): boolean {

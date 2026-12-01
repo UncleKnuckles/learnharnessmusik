@@ -32,7 +32,7 @@ import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const FABLE = "claude-fable-5-2";
-const IMPORT_EXT = /\.(?:md|markdown|txt|rst|org|adoc|tex|pdf|docx|docm|doc|rtf|png|jpe?g|webp|mp3|wav|m4a|aac|ogg|oga|opus|flac|webm)$/i;
+const IMPORT_EXT = /\.(?:md|markdown|mdx|mdown|mkd|mkdn|mdwn|txt|rst|org|adoc|tex|pdf|docx|docm|doc|rtf|png|jpe?g|webp|mp3|wav|m4a|aac|ogg|oga|opus|flac|webm)$/i;
 const MAX_REQUEST_BYTES = 2047 * 1024 * 1024; // server cap: 2 GiB per request
 
 // ─── connection ──────────────────────────────────────────────────────────

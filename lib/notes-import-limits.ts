@@ -16,7 +16,7 @@ export const MAX_PDF_PAGES = TESTING ? 1000 : 1_000_000;
 /** The file types "Extract files" takes; the client check, server check and picker `accept` all derive from this list.
  * Text and PDF as upstream, plus Word documents, images (vision transcription) and audio (Deepgram transcription). */
 const IMPORT_EXTENSION_NAMES = [
-	"txt", "md", "markdown", "rst", "org", "adoc", "tex", "pdf",
+	"txt", "md", "markdown", "mdx", "mdown", "mkd", "mkdn", "mdwn", "rst", "org", "adoc", "tex", "pdf",
 	"docx", "docm", "doc", "rtf",
 	"png", "jpg", "jpeg", "webp",
 	"mp3", "wav", "m4a", "aac", "ogg", "oga", "opus", "flac", "webm",

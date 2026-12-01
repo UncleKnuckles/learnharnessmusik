@@ -146,7 +146,7 @@ it("25 MiB is per file, not per selection; oversized files fail locally while sm
 });
 it("picker stays enabled during imports, offers Files/Folder, and keeps PDF support", () => {
 	const html = renderToStaticMarkup(<NotesImportControl importing onImportFiles={() => {}} />);
-	assert.match(html, /webkitdirectory/); assert.match(html, /accept=".txt,.md,.markdown,.rst,.org,.adoc,.tex,.pdf,.docx,.docm,.doc,.rtf,.png,.jpg,.jpeg,.webp,.mp3,/); assert.doesNotMatch(html, /disabled/);
+	assert.match(html, /webkitdirectory/); assert.match(html, /accept=".txt,.md,.markdown,.mdx,.mdown,.mkd,.mkdn,.mdwn,.rst,.org,.adoc,.tex,.pdf,.docx,.docm,.doc,.rtf,.png,.jpg,.jpeg,.webp,.mp3,/); assert.doesNotMatch(html, /disabled/);
 });
 it("the Files picker's accept lists only types the queue takes, in any letter case", () => {
 	const accepted = renderToStaticMarkup(<NotesImportControl importing={false} onImportFiles={() => {}} />).match(/accept="([^"]*)"/)![1]!.split(",");

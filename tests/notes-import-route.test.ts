@@ -336,3 +336,13 @@ it("UTF-16 and Windows-1251 text files are read, not refused or garbled", async 
 	assert.equal(received.get("unicode.txt"), text);
 	assert.equal(received.get("ansi.txt"), "Период и секвенция");
 });
+
+it("Markdown notes reach the pipeline as a reader sees them, in every Markdown extension", async () => {
+	const received = new Map<string, string>();
+	extraction.importNotes = async ({ filePath, text }) => { received.set(filePath, text); return { nodes: 0, chains: 0 }; };
+	const note = "---\ntitle: Periode\ntags: [formenlehre]\n---\nSiehe [[Satz|den Satz]].\n![Takt 1](data:image/png;base64,iVBORw0KGgo=)\n";
+	const names = ["periode.md", "periode.mdx", "periode.mkd"];
+	const { results } = await (await POST(upload(names.map((name) => ({ name, bytes: note }))))).json();
+	assert.ok(results.every((r: { ok: boolean }) => r.ok));
+	for (const name of names) assert.equal(received.get(name), "# Periode\nTags: formenlehre\n\nSiehe den Satz.\n[figure: Takt 1]\n", name);
+});

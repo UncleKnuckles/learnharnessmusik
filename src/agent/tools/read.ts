@@ -6,6 +6,7 @@ import { serverExecute, type ImageFileResult } from "../tool-execute.ts";
 import { resolveSourcePath } from "./fs-shared.ts";
 import { detectSupportedImageMimeTypeFromFile, processImage } from "../image-processing/index.ts";
 import { decodeTextBytes } from "../../core/text-decode.ts";
+import { MARKDOWN_FILE, stripInlineImages } from "../../core/markdown-notes.ts";
 import { WORD_FILE, wordRefusal, wordToMarkdown } from "../subagents/word-markdown.ts";
 
 /**
@@ -92,7 +93,9 @@ async function fileText(absolute: string, buffer: Buffer): Promise<string> {
 			throw new Error(wordRefusal(err, absolute));
 		}
 	}
-	return decodeTextBytes(buffer)?.text ?? buffer.toString("utf-8");
+	const text = decodeTextBytes(buffer)?.text ?? buffer.toString("utf-8");
+	// A picture pasted into Markdown as base64 is megabytes of noise; line numbers stay as in the file.
+	return MARKDOWN_FILE.test(absolute) ? stripInlineImages(text) : text;
 }
 
 /**

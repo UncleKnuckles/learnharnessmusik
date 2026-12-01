@@ -244,6 +244,17 @@ describe("a Word document and non-UTF-8 text (music-study fork)", () => {
 		await service.waitForMaterials(chat.id, 5000);
 	});
 
+	it("a Markdown note is stored as a reader sees it; an unchanged one byte for byte", async () => {
+		const chat = chatStore.createChat("Markdown");
+		const note = await service.addUploadedMaterial(chat.id, { name: "Satz.md", type: "text/markdown", bytes: new TextEncoder().encode("---\naliases: [Sentence]\n---\nSiehe [[Periode]].") });
+		assert.ok(note.ok);
+		assert.equal(fs.readFileSync(materialStore.filePath(chat.id, note.value), "utf8"), "Also called: Sentence\n\nSiehe Periode.");
+		const plain = await service.addUploadedMaterial(chat.id, { name: "plain.md", type: "text/markdown", bytes: new TextEncoder().encode("# Satz\r\nText.\r\n") });
+		assert.ok(plain.ok);
+		assert.equal(fs.readFileSync(materialStore.filePath(chat.id, plain.value), "utf8"), "# Satz\r\nText.\r\n");
+		await service.waitForMaterials(chat.id, 5000);
+	});
+
 	it("a Word file that cannot be read, or binary text, is refused and nothing is stored", async () => {
 		const chat = chatStore.createChat("Word refusals");
 		assert.deepEqual(await service.addUploadedMaterial(chat.id, { name: "broken.docx", type: "", bytes: new TextEncoder().encode("PK\u0003\u0004 nope") }), {

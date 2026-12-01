@@ -34,6 +34,8 @@ import { FormBodyLimitError, readBoundedFormData } from "@/lib/bounded-form-data
 import {
 	decodeTextBytes,
 	emit,
+	MARKDOWN_FILE,
+	normalizeMarkdown,
 	ModelsNotConfiguredError,
 	PROVIDER_KEY_MISSING_CODE,
 	ProviderKeyMissingError,
@@ -92,7 +94,7 @@ async function readNotesFile(file: File, bytes: Uint8Array): Promise<NotesFile> 
 		}
 	}
 	if (!PDF_MAGIC.every((byte, i) => bytes[i] === byte)) {
-		const audio = /\.(?:md|markdown|txt|rst|org|adoc|tex)$/i.test(file.name) ? null : detectAudio(bytes, file.name);
+		const audio = /\.(?:txt|rst|org|adoc|tex)$/i.test(file.name) || MARKDOWN_FILE.test(file.name) ? null : detectAudio(bytes, file.name);
 		if (audio) {
 			try {
 				return { kind: "notes", text: `# ${file.name} (transcript)\n\n${await transcribeAudio(bytes, audio)}`, notice: "Transcribed from audio by Deepgram; names and terms may be misheard." };
@@ -103,7 +105,8 @@ async function readNotesFile(file: File, bytes: Uint8Array): Promise<NotesFile> 
 		}
 		const decoded = decodeTextBytes(bytes);
 		if (!decoded) return { kind: "refused", error: "This file isn't plain text." };
-		return { kind: "notes", text: decoded.text };
+		// Markdown notes as a reader sees them: properties, [[links]], pasted pictures (core/markdown-notes.ts).
+		return { kind: "notes", text: MARKDOWN_FILE.test(file.name) ? normalizeMarkdown(decoded.text) : decoded.text };
 	}
 	const pdf = await convertPdf(bytes, MAX_PDF_PAGES);
 	switch (pdf.kind) {
