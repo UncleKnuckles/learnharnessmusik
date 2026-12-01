@@ -24,6 +24,7 @@ import type {
 } from "../../core/contracts.ts";
 import { getGraph, mergeFindings, type DerivedGraph, type EmissionStats, type GraphDeps } from "../../core/graph.ts";
 import type { GraphStore } from "../../core/ports.ts";
+import { chunkMarkdown } from "../../core/markdown-notes.ts";
 import { emit } from "../../core/events.ts";
 import { settleGraphLayout } from "../../core/layout-settle.ts";
 import { batchRuns, coverageOf, messageViewLines } from "../../core/coverage.ts";
@@ -1254,23 +1255,13 @@ export function createExtractionPipeline(deps: ExtractionPipelineDeps): Extracti
 	/** Chunk the notes text under the same budget the chat path uses
 	 * (owner, 2026-09-28: the whole-file-in-one-call design collapsed a
 	 * weak model — 26 propositions, structure bleed mid-emission).
-	 * Greedy by line, chars/4 like every other estimate in the app; a
-	 * single over-budget line rides alone (never split a line). */
+	 * chars/4 like every other estimate in the app; a single over-budget
+	 * line rides alone (never split a line). Music-study fork (2026-12-01):
+	 * cut at Markdown headings where possible, never inside a code block or
+	 * a table, and name the section a part continues (core/markdown-notes.ts);
+	 * text without headings is still cut greedily by line. */
 	function chunkNotes(text: string, budget: number): string[] {
-		if (text.trim().length === 0) return [];
-		const out: string[] = [];
-		let current = "";
-		for (const line of text.split("\n")) {
-			const candidate = current.length === 0 ? line : current + "\n" + line;
-			if (current.length > 0 && Math.ceil(candidate.length / 4) > budget) {
-				out.push(current);
-				current = line;
-			} else {
-				current = candidate;
-			}
-		}
-		if (current.trim().length > 0) out.push(current);
-		return out;
+		return chunkMarkdown(text, budget);
 	}
 
 	async function notesExtract(
